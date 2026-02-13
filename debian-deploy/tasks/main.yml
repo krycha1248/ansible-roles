@@ -17,7 +17,7 @@
         name: "{{ username }}"
         group: "{{ username }}"
         groups: "sudo"
-        password: "{{ haslo | string | password_hash('sha512') }}"
+        password: "{{ password | string | password_hash('sha512') }}"
         shell: "/bin/bash"
       when: "username not in ansible_facts.getent_passwd"
 - name: Dodanie klucza ssh dla nowego użytkownika
@@ -48,6 +48,7 @@
           - shellcheck
           - htop
         state: present
+        update_cache: true
     - name: Instalacja wtyczek + motywu
       ansible.builtin.git:
         repo: "{{ item.repo }}"
@@ -67,10 +68,10 @@
       ansible.builtin.copy:
         src: "{{ item.src }}"
         dest: "{{ item.dest }}"
-        mode: 0644
+        mode: "0644"
       with_items:
-        - { src: 'p10k.tmpl', dest: '/home/{{ username }}/.p10k.zsh' }
-        - { src: 'zshrc.tmpl', dest: '/home/{{ username }}/.zshrc' }
+        - { src: 'p10k', dest: '/home/{{ username }}/.p10k.zsh' }
+        - { src: 'zshrc', dest: '/home/{{ username }}/.zshrc' }
     - name: Zmiana powłoki usera
       ansible.builtin.user:
         name: "{{ username }}"
@@ -90,9 +91,9 @@
         - { repo: 'https://github.com/tomasiser/vim-code-dark.git', dest: 'vim-code-dark' }
     - name: Podrzucenie configu
       ansible.builtin.copy:
-        src: user_vim.tmpl
+        src: user_vim
         dest: "/home/{{ username }}/.vimrc"
-        mode: 0644
+        mode: "0644"
     - name: Zminana uprawnień plików zsh i vim
       ansible.builtin.file:
         path: "/home/{{ username }}/{{ item.name }}"
@@ -122,9 +123,9 @@
         shell: "/usr/bin/zsh"
 - name: Podrzucenie configów
   ansible.builtin.copy:
-    src: "fail2ban.local.tmpl"
+    src: "fail2ban.local"
     dest: "/etc/fail2ban/jail.local"
-    mode: 0644
+    mode: "0644"
     force: false
   notify: Restart f2b
 - name: Konfiguracja firewalla
